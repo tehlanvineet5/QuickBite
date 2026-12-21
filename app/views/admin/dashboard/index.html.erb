@@ -1,0 +1,7 @@
+<h1>QuickBite Admin Dashboard</h1>
+
+<p>Welcome, <%= current_user.name %>!</p>
+
+<%= button_to "Sign out",
+              destroy_user_session_path,
+              method: :delete %>
