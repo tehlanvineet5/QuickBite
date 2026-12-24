@@ -4,4 +4,14 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
+
+  protected
+
+  def after_sign_in_path_for(resource)
+    if resource.admin?
+      stored_location_for(resource) || admin_root_path
+    else
+      super
+    end
+  end
 end
