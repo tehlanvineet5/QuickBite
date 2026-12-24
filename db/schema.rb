@@ -10,9 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_112704) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_050744) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "locations", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "address", null: false
+    t.time "opening_time", null: false
+    t.time "closing_time", null: false
+    t.integer "pickup_capacity", default: 20, null: false
+    t.boolean "default_location", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_locations_on_LOWER_name", unique: true
+    t.index ["default_location"], name: "index_locations_on_single_default", unique: true, where: "(default_location = true)"
+    t.index ["slug"], name: "index_locations_on_slug", unique: true
+    t.check_constraint "closing_time > opening_time", name: "locations_operating_hours_check"
+    t.check_constraint "pickup_capacity >= 1 AND pickup_capacity <= 100", name: "locations_pickup_capacity_check"
+  end
 
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false

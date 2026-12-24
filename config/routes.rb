@@ -3,6 +3,12 @@ Rails.application.routes.draw do
   root "home#index"
   namespace :admin do
     root "dashboard#index"
+
+    resources :locations, except: :show do
+      member do
+        patch :set_default
+      end
+    end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
