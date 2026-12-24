@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Quickbite" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Quickbite">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <div class="grid min-h-screen grid-cols-[260px_1fr]">
+
+      <aside class="sticky top-0 flex h-screen flex-col bg-emerald-950 px-6 py-8 text-white">
+        <%= link_to "QuickBite.",
+            admin_root_path,
+            class: "text-3xl font-bold tracking-tight" %>
+
+        <p class="mt-2 text-sm text-emerald-300">
+          Restaurant admin
+        </p>
+
+        <nav class="mt-10 space-y-2">
+          <%= link_to "Dashboard",
+              admin_root_path,
+              class: "block rounded-lg bg-emerald-800 px-4 py-3 text-sm font-semibold" %>
+
+          <% ["Locations", "Ingredients", "Meals", "Inventory", "Orders", "Reports"].each do |item| %>
+            <div class="rounded-lg px-4 py-3 text-sm text-emerald-200">
+              <%= item %>
+            </div>
+          <% end %>
+        </nav>
+
+        <div class="mt-auto space-y-3 border-t border-emerald-800 pt-6">
+          <%= link_to "Customer homepage",
+              root_path,
+              class: "block rounded-lg px-4 py-3 text-sm text-emerald-200 hover:bg-emerald-900" %>
+
+          <%= button_to "Sign out",
+              destroy_user_session_path,
+              method: :delete,
+              class: "w-full cursor-pointer rounded-lg border border-emerald-700 px-4 py-3 text-left text-sm font-medium hover:bg-emerald-800" %>
+        </div>
+      </aside>
+
+      <div class="min-w-0">
+        <header class="flex items-center justify-between border-b border-slate-200 bg-white px-10 py-5">
+          <h2 class="font-medium text-slate-600">
+            Administration
+          </h2>
+
+          <div class="flex items-center gap-3">
+            <div class="flex size-10 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-800">
+              <%= current_user.name.first.upcase %>
+            </div>
+
+            <div>
+              <p class="text-sm font-semibold">
+                <%= current_user.name %>
+              </p>
+
+              <p class="text-xs text-slate-500">
+                Administrator
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <main class="px-10 py-10">
+          <% if notice.present? %>
+            <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+              <%= notice %>
+            </div>
+          <% end %>
+
+          <% if alert.present? %>
+            <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <%= alert %>
+            </div>
+          <% end %>
+
+          <%= yield %>
+        </main>
+      </div>
+
+    </div>
+  </body>
+</html>

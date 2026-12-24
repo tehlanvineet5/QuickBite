@@ -1,42 +1,84 @@
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
+<div class="auth-card">
+  <h1 class="auth-title">Account settings</h1>
 
-<%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
+  <p class="auth-description">
+    Manage your email address and password.
+  </p>
 
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
-  </div>
+  <%= form_for(resource,
+      as: resource_name,
+      url: registration_path(resource_name),
+      html: { method: :put, class: "auth-form" }) do |f| %>
 
-  <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-    <div>Currently waiting confirmation for: <%= resource.unconfirmed_email %></div>
+    <%= render "devise/shared/error_messages", resource: resource %>
+
+    <div>
+      <%= f.label :email, "Email address", class: "auth-label" %>
+
+      <%= f.email_field :email,
+          autocomplete: "email",
+          class: "auth-input" %>
+    </div>
+
+    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+      <div class="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+        Awaiting confirmation for <%= resource.unconfirmed_email %>.
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :password, "New password", class: "auth-label" %>
+
+      <%= f.password_field :password,
+          autocomplete: "new-password",
+          placeholder: "Enter new password",
+          class: "auth-input" %>
+
+      <p class="mt-2 text-xs text-slate-500">
+        Leave blank if you don't want to change your password.
+      </p>
+    </div>
+
+    <div>
+      <%= f.label :password_confirmation,
+          "Confirm new password",
+          class: "auth-label" %>
+
+      <%= f.password_field :password_confirmation,
+          autocomplete: "new-password",
+          class: "auth-input" %>
+    </div>
+
+    <div>
+      <%= f.label :current_password, class: "auth-label" %>
+
+      <%= f.password_field :current_password,
+          autocomplete: "current-password",
+          class: "auth-input" %>
+
+      <p class="mt-2 text-xs text-slate-500">
+        Enter your current password to confirm these changes.
+      </p>
+    </div>
+
+    <%= f.submit "Save changes", class: "auth-button" %>
   <% end %>
 
-  <div class="field">
-    <p><%= f.label :password %> <i>(leave blank if you don't want to change it)</i></p>
-    <p><%= f.password_field :password, autocomplete: "new-password" %></p>
-    <% if @minimum_password_length %>
-      <p><em><%= @minimum_password_length %> characters minimum</em></p>
-    <% end %>
+  <div class="auth-footer">
+    <%= link_to "Back to home", root_path, class: "auth-link" %>
   </div>
 
-  <div class="field">
-    <p><%= f.label :password_confirmation %></p>
-    <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
+  <div class="mt-6 border-t border-slate-200 pt-6">
+    <h2 class="font-semibold text-slate-900">Delete account</h2>
+
+    <p class="my-3 text-sm text-slate-500">
+      Permanently delete your QuickBite account.
+    </p>
+
+    <%= button_to "Delete my account",
+        registration_path(resource_name),
+        method: :delete,
+        form: { data: { turbo_confirm: "Are you sure?" } },
+        class: "cursor-pointer rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50" %>
   </div>
-
-  <div class="field">
-    <p><%= f.label :current_password %> <i>(we need your current password to confirm your changes)</i></p>
-    <p><%= f.password_field :current_password, autocomplete: "current-password" %></p>
-  </div>
-
-  <div class="actions">
-    <%= f.submit "Update" %>
-  </div>
-<% end %>
-
-<h3>Cancel my account</h3>
-
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
-
-<%= link_to "Back", :back %>
+</div>
