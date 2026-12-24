@@ -1,0 +1,35 @@
+<div class="auth-card">
+  <h1 class="auth-title">Verify your email</h1>
+
+  <p class="auth-description">
+    Request a new confirmation link to activate your account.
+  </p>
+
+  <%= form_for(resource,
+      as: resource_name,
+      url: confirmation_path(resource_name),
+      html: { method: :post, class: "auth-form" }) do |f| %>
+
+    <%= render "devise/shared/error_messages", resource: resource %>
+
+    <div>
+      <%= f.label :email, "Email address", class: "auth-label" %>
+
+      <%= f.email_field :email,
+          autofocus: true,
+          autocomplete: "email",
+          value: (resource.pending_reconfirmation? ? resource.unconfirmed_email : resource.email),
+          placeholder: "you@example.com",
+          class: "auth-input" %>
+    </div>
+
+    <%= f.submit "Resend confirmation link",
+        class: "auth-button" %>
+  <% end %>
+
+  <div class="auth-footer">
+    <%= link_to "Back to sign in",
+        new_session_path(resource_name),
+        class: "auth-link" %>
+  </div>
+</div>

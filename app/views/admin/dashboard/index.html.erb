@@ -1,0 +1,38 @@
+<div class="space-y-8">
+  <div>
+    <h1 class="text-4xl font-bold tracking-tight">
+      Welcome, <%= current_user.name %>!
+    </h1>
+
+    <p class="mt-2 text-slate-500">
+      Manage your QuickBite restaurant operations.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-2 gap-6">
+    <% [
+      ["Locations", "Manage restaurant branches and operating hours."],
+      ["Ingredients", "Manage ingredient prices and dietary categories."],
+      ["Meals", "Create meal recipes and manage your menu."],
+      ["Inventory", "Track ingredient stock across locations."],
+      ["Orders", "Manage customer orders and scheduled pickups."],
+      ["Reports", "Analyse restaurant performance and popular meals."]
+    ].each do |title, description| %>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+        <h2 class="text-xl font-semibold text-emerald-900">
+          <%= title %>
+        </h2>
+
+        <p class="mt-3 text-sm leading-relaxed text-slate-500">
+          <%= description %>
+        </p>
+
+        <span class="mt-5 inline-block rounded-md bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+          Coming soon
+        </span>
+      </div>
+
+    <% end %>
+  </div>
+</div>
