@@ -10,9 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_050744) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_064802) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "ingredients", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "unit", null: false
+    t.decimal "pricing_quantity", precision: 12, scale: 3, null: false
+    t.decimal "price", precision: 10, scale: 2, null: false
+    t.integer "dietary_type", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_ingredients_on_lower_name", unique: true
+    t.check_constraint "dietary_type = ANY (ARRAY[0, 1])", name: "ingredients_dietary_type_check"
+    t.check_constraint "price >= 0::numeric", name: "ingredients_price_check"
+    t.check_constraint "pricing_quantity > 0::numeric", name: "ingredients_pricing_quantity_check"
+    t.check_constraint "unit <> 2 OR pricing_quantity = trunc(pricing_quantity)", name: "ingredients_piece_quantity_check"
+    t.check_constraint "unit = ANY (ARRAY[0, 1, 2])", name: "ingredients_unit_check"
+  end
 
   create_table "locations", force: :cascade do |t|
     t.string "name", null: false

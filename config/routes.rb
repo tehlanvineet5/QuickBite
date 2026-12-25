@@ -9,6 +9,8 @@ Rails.application.routes.draw do
         patch :set_default
       end
     end
+
+    resources :ingredients, except: :show
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
