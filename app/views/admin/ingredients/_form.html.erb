@@ -24,16 +24,53 @@
   </div>
 
   <div>
-    <%= form.label :price_per_portion,
+    <%= form.label :unit, "Measurement unit",
           class: "mb-2 block text-sm font-medium text-gray-700" %>
 
-    <%= form.number_field :price_per_portion,
-          required: true,
-          min: 0,
-          max: 99_999_999.99,
-          step: 0.01,
-          placeholder: "0.00",
-          class: "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:outline-none" %>
+    <%= form.select :unit,
+          Ingredient.units.keys.map { |unit| [ unit.humanize, unit ] },
+          { include_blank: "Select measurement unit" },
+          { required: true, class: "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:outline-none" } %>
+
+    <p class="mt-1 text-xs text-gray-500">
+      Use grams for weight, millilitres for volume and pieces for individual items.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <%= form.label :pricing_quantity,
+            class: "mb-2 block text-sm font-medium text-gray-700" %>
+
+      <%= form.number_field :pricing_quantity,
+            required: true,
+            min: 0.001,
+            max: 999_999_999.999,
+            step: 0.001,
+            placeholder: "1000",
+            class: "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= form.label :price, "Price (₹)",
+            class: "mb-2 block text-sm font-medium text-gray-700" %>
+
+      <%= form.number_field :price,
+            required: true,
+            min: 0,
+            max: 99_999_999.99,
+            step: 0.01,
+            placeholder: "0.00",
+            class: "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:outline-none" %>
+    </div>
+  </div>
+
+  <div class="rounded-lg border border-blue-100 bg-blue-50 p-3">
+    <p class="text-xs text-blue-700">
+      Enter the price for the specified quantity in the selected measurement unit.
+      For example, 1000 grams of tomato for ₹60 or 1 cheese slice for ₹15.
+      Piece-based ingredients must have whole-number quantities.
+    </p>
   </div>
 
   <div>
@@ -44,14 +81,6 @@
           Ingredient.dietary_types.keys.map { |type| [ type.humanize, type ] },
           { include_blank: "Select dietary type" },
           { required: true, class: "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:outline-none" } %>
-  </div>
-
-  <div class="flex items-center gap-2">
-    <%= form.check_box :extra_allowed,
-          class: "h-4 w-4 rounded border-gray-300 accent-emerald-600" %>
-
-    <%= form.label :extra_allowed,
-          class: "text-sm font-medium text-gray-700" %>
   </div>
 
   <div class="flex items-center gap-3 border-t border-gray-200 pt-5">

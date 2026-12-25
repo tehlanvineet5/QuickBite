@@ -2,8 +2,9 @@
   <div class="flex items-center justify-between">
     <div>
       <h1 class="text-2xl font-bold text-gray-900">Ingredients</h1>
+
       <p class="mt-1 text-sm text-gray-500">
-        Manage ingredients, pricing and dietary types.
+        Manage ingredients, measurement units and pricing.
       </p>
     </div>
 
@@ -11,9 +12,10 @@
           class: "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700" %>
   </div>
 
-  <div class="grid grid-cols-3 gap-4">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
     <div class="rounded-xl border border-gray-200 bg-white p-5">
       <p class="text-sm text-gray-500">Total Ingredients</p>
+
       <p class="mt-2 text-2xl font-bold text-gray-900">
         <%= @ingredients.size %>
       </p>
@@ -21,6 +23,7 @@
 
     <div class="rounded-xl border border-gray-200 bg-white p-5">
       <p class="text-sm text-gray-500">Vegetarian</p>
+
       <p class="mt-2 text-2xl font-bold text-emerald-600">
         <%= @ingredients.count(&:vegetarian?) %>
       </p>
@@ -28,20 +31,21 @@
 
     <div class="rounded-xl border border-gray-200 bg-white p-5">
       <p class="text-sm text-gray-500">Non-Vegetarian</p>
+
       <p class="mt-2 text-2xl font-bold text-red-600">
         <%= @ingredients.count(&:non_vegetarian?) %>
       </p>
     </div>
   </div>
 
-  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+  <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
     <table class="w-full text-left text-sm">
       <thead class="border-b border-gray-200 bg-gray-50 text-gray-600">
         <tr>
           <th class="px-5 py-4">Name</th>
-          <th class="px-5 py-4">Price per portion</th>
+          <th class="px-5 py-4">Measurement unit</th>
+          <th class="px-5 py-4">Configured price</th>
           <th class="px-5 py-4">Dietary type</th>
-          <th class="px-5 py-4">Extra allowed</th>
           <th class="px-5 py-4 text-right">Actions</th>
         </tr>
       </thead>
@@ -54,23 +58,30 @@
             </td>
 
             <td class="px-5 py-4">
-              <%= number_to_currency(ingredient.price_per_portion, unit: "₹") %>
+              <%= ingredient.unit.humanize %>
+            </td>
+
+            <td class="whitespace-nowrap px-5 py-4">
+              <%= number_to_currency(ingredient.price, unit: "₹") %>
+              /
+              <%= number_with_precision(
+                    ingredient.pricing_quantity,
+                    precision: 3,
+                    strip_insignificant_zeros: true
+                  ) %>
+              <%= ingredient_unit_symbol(ingredient) %>
             </td>
 
             <td class="px-5 py-4">
               <% if ingredient.vegetarian? %>
-                <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                <span class="whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
                   Vegetarian
                 </span>
               <% else %>
-                <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
+                <span class="whitespace-nowrap rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
                   Non-Vegetarian
                 </span>
               <% end %>
-            </td>
-
-            <td class="px-5 py-4">
-              <%= ingredient.extra_allowed? ? "Yes" : "No" %>
             </td>
 
             <td class="px-5 py-4">

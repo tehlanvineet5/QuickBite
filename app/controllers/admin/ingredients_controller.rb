@@ -56,9 +56,10 @@ module Admin
     def ingredient_params
       params.require(:ingredient).permit(
         :name,
-        :price_per_portion,
-        :dietary_type,
-        :extra_allowed
+        :unit,
+        :pricing_quantity,
+        :price,
+        :dietary_type
       )
     end
   end
