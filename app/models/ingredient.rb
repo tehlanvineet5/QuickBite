@@ -12,6 +12,8 @@ class Ingredient < ApplicationRecord
 
   normalizes :name, with: ->(name) { name.strip }
 
+  has_many :inventories, dependent: :restrict_with_error
+
   validates :name, presence: true,
                    uniqueness: { case_sensitive: false }
 
@@ -26,6 +28,8 @@ class Ingredient < ApplicationRecord
   }
 
   validate :whole_number_pricing_quantity, if: :piece?
+
+  validate :prevent_unit_change, on: :update
 
   def price_for(quantity)
     quantity = BigDecimal(quantity.to_s)
@@ -48,6 +52,12 @@ class Ingredient < ApplicationRecord
 
     unless pricing_quantity.finite? && pricing_quantity.frac.zero?
       errors.add(:pricing_quantity, "must be a whole number for piece-based ingredients")
+    end
+  end
+
+  def prevent_unit_change
+    if will_save_change_to_unit? && inventories.exists?
+      errors.add(:unit, "cannot be changed when inventory exists")
     end
   end
 end

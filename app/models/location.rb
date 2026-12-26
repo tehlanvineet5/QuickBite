@@ -3,6 +3,8 @@ class Location < ApplicationRecord
 
   normalizes :name, with: ->(name) { name.strip }
 
+  has_many :inventories, dependent: :restrict_with_error
+
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :slug, presence: true, uniqueness: true
   validates :address, :opening_time, :closing_time, presence: true
