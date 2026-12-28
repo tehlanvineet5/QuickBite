@@ -1,0 +1,57 @@
+<% if meal.images.attached? %>
+  <div class="relative overflow-hidden rounded-xl bg-slate-100"
+       data-controller="image-carousel">
+
+    <% meal.images.each_with_index do |image, index| %>
+      <div data-image-carousel-target="slide"
+           <%= "hidden" unless index.zero? %>>
+
+        <%= image_tag image,
+            alt: meal.name,
+            loading: "lazy",
+            class: "aspect-[16/10] w-full object-cover" %>
+      </div>
+    <% end %>
+
+    <% if meal.images.size > 1 %>
+
+      <button type="button"
+              aria-label="Previous image"
+              data-action="click->image-carousel#previous"
+              class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-xl text-white hover:bg-black/80">
+        &#10094;
+      </button>
+
+      <button type="button"
+              aria-label="Next image"
+              data-action="click->image-carousel#next"
+              class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-xl text-white hover:bg-black/80">
+        &#10095;
+      </button>
+
+      <div class="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+
+        <% meal.images.each_with_index do |image, index| %>
+          <button type="button"
+                  aria-label="Show image <%= index + 1 %>"
+                  data-index="<%= index %>"
+                  data-image-carousel-target="dot"
+                  data-action="click->image-carousel#select"
+                  class="h-2.5 w-2.5 rounded-full bg-white/50">
+          </button>
+        <% end %>
+
+      </div>
+
+      <span data-image-carousel-target="counter"
+            class="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
+      </span>
+
+    <% end %>
+
+  </div>
+<% else %>
+  <div class="flex aspect-16/10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+    No image available
+  </div>
+<% end %>

@@ -10,9 +10,37 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_055534) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_062737) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
 
   create_table "ingredients", force: :cascade do |t|
     t.string "name", null: false
@@ -58,6 +86,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_055534) do
     t.check_constraint "pickup_capacity >= 1 AND pickup_capacity <= 100", name: "locations_pickup_capacity_check"
   end
 
+  create_table "meal_ingredients", force: :cascade do |t|
+    t.bigint "meal_id", null: false
+    t.bigint "ingredient_id", null: false
+    t.decimal "quantity", precision: 12, scale: 3, null: false
+    t.boolean "extra_allowed", default: false, null: false
+    t.decimal "extra_quantity", precision: 12, scale: 3
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ingredient_id"], name: "index_meal_ingredients_on_ingredient_id"
+    t.index ["meal_id", "ingredient_id"], name: "index_meal_ingredients_on_meal_id_and_ingredient_id", unique: true
+    t.check_constraint "quantity > 0::numeric", name: "meal_ingredients_quantity_positive"
+  end
+
+  create_table "meals", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description", null: false
+    t.decimal "markup_percentage", precision: 5, scale: 2, default: "0.0", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_meals_on_LOWER_name", unique: true
+    t.check_constraint "markup_percentage >= 0::numeric", name: "meals_markup_percentage_non_negative"
+  end
+
   create_table "stock_movements", force: :cascade do |t|
     t.bigint "inventory_id", null: false
     t.bigint "user_id"
@@ -93,8 +145,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_055534) do
     t.check_constraint "role::text = ANY (ARRAY['customer'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "inventories", "ingredients"
   add_foreign_key "inventories", "locations"
+  add_foreign_key "meal_ingredients", "ingredients"
+  add_foreign_key "meal_ingredients", "meals"
   add_foreign_key "stock_movements", "inventories"
   add_foreign_key "stock_movements", "users"
 end

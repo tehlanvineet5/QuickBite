@@ -14,6 +14,9 @@ class Ingredient < ApplicationRecord
 
   has_many :inventories, dependent: :restrict_with_error
 
+  has_many :meal_ingredients, dependent: :restrict_with_error
+  has_many :meals, through: :meal_ingredients
+
   validates :name, presence: true,
                    uniqueness: { case_sensitive: false }
 
@@ -30,6 +33,8 @@ class Ingredient < ApplicationRecord
   validate :whole_number_pricing_quantity, if: :piece?
 
   validate :prevent_unit_change, on: :update
+
+  after_update_commit :broadcast_meal_prices, if: :pricing_changed?
 
   def price_for(quantity)
     quantity = BigDecimal(quantity.to_s)
@@ -56,8 +61,53 @@ class Ingredient < ApplicationRecord
   end
 
   def prevent_unit_change
-    if will_save_change_to_unit? && inventories.exists?
-      errors.add(:unit, "cannot be changed when inventory exists")
+    return unless will_save_change_to_unit?
+
+    if inventories.exists? || meal_ingredients.exists?
+      errors.add(:unit, "cannot be changed when inventory or recipes exist")
+    end
+  end
+
+  def pricing_changed?
+    saved_change_to_price? || saved_change_to_pricing_quantity?
+  end
+
+  def broadcast_meal_prices
+    meals.includes(meal_ingredients: :ingredient).each do |meal|
+      broadcast_meal_partial(meal, :selling_price)
+      broadcast_meal_partial(meal, :ingredient_cost)
+      broadcast_extra_prices(meal)
+    end
+  end
+
+  def broadcast_meal_partial(meal, partial_name)
+    html = ApplicationController.render(
+      partial: "admin/meals/#{partial_name}",
+      locals: { meal: meal }
+    )
+
+    Turbo::StreamsChannel.broadcast_replace_to(
+      "admin_meals",
+      target: "#{partial_name}_meal_#{meal.id}",
+      html: html
+    )
+  end
+
+  def broadcast_extra_prices(meal)
+    meal.meal_ingredients.each do |recipe|
+      next unless recipe.ingredient_id == id
+      next unless recipe.extra_allowed?
+
+      html = ApplicationController.render(
+        partial: "admin/meals/extra_price",
+        locals: { recipe: recipe }
+      )
+
+      Turbo::StreamsChannel.broadcast_replace_to(
+        "admin_meals",
+        target: "extra_price_meal_ingredient_#{recipe.id}",
+        html: html
+      )
     end
   end
 end

@@ -1,0 +1,7 @@
+<span id="<%= dom_id(recipe, :extra_price) %>">
+  <% if recipe.extra_allowed? %>
+    <%= number_to_currency(recipe.extra_price, unit: "₹") %>
+  <% else %>
+    —
+  <% end %>
+</span>

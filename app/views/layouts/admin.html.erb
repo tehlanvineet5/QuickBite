@@ -6,19 +6,19 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Quickbite">
     <meta name="mobile-web-app-capable" content="yes">
+
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%# Enable PWA manifest for installable apps %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
@@ -36,15 +36,30 @@
         </p>
 
         <nav class="mt-10 space-y-2">
-          <%= link_to "Dashboard",
-              admin_root_path,
-              class: "block rounded-lg bg-emerald-800 px-4 py-3 text-sm font-semibold" %>
 
-          <% ["Locations", "Ingredients", "Meals", "Inventory", "Orders", "Reports"].each do |item| %>
+          <% navigation_items = [
+            ["Dashboard", admin_root_path, ["dashboard"]],
+            ["Locations", admin_locations_path, ["locations"]],
+            ["Ingredients", admin_ingredients_path, ["ingredients"]],
+            ["Meals", admin_meals_path, ["meals"]],
+            ["Inventory", admin_inventories_path, ["inventories", "stock_movements"]]
+          ] %>
+
+          <% navigation_items.each do |label, path, controllers| %>
+
+            <% active = controllers.include?(controller_name) %>
+
+            <%= link_to label, path,
+                class: "block rounded-lg px-4 py-3 text-sm hover:bg-emerald-800 #{active ? 'bg-emerald-800 font-semibold text-white' : 'text-emerald-200'}" %>
+
+          <% end %>
+
+          <% ["Orders", "Reports"].each do |item| %>
             <div class="rounded-lg px-4 py-3 text-sm text-emerald-200">
               <%= item %>
             </div>
           <% end %>
+
         </nav>
 
         <div class="mt-auto space-y-3 border-t border-emerald-800 pt-6">

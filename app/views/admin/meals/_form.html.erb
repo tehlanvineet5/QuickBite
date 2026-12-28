@@ -1,0 +1,90 @@
+<%= form_with model: [:admin, meal], class: "space-y-6" do |form| %>
+
+  <% if meal.errors.any? %>
+    <div class="bg-red-50 text-red-700 p-4 rounded">
+      <h2 class="font-semibold mb-2">
+        Please correct the following errors:
+      </h2>
+
+      <ul class="list-disc pl-5">
+        <% meal.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="bg-white p-6 rounded-lg shadow space-y-4">
+    <div>
+      <%= form.label :name, class: "block font-medium mb-1" %>
+
+      <%= form.text_field :name,
+          class: "w-full border rounded p-2" %>
+    </div>
+
+    <div>
+      <%= form.label :description,
+          class: "block font-medium mb-1" %>
+
+      <%= form.text_area :description, rows: 3,
+          class: "w-full border rounded p-2" %>
+    </div>
+
+    <div>
+      <%= form.label :markup_percentage,
+          class: "block font-medium mb-1" %>
+
+      <%= form.number_field :markup_percentage,
+          step: 0.01, min: 0, max: 999.99,
+          class: "w-full border rounded p-2" %>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <%= form.check_box :active %>
+      <%= form.label :active, "Active Meal" %>
+    </div>
+  </div>
+
+  <%= render "image_fields", form: form, meal: meal %>
+
+  <div class="bg-white p-6 rounded-lg shadow"
+       data-controller="nested-form">
+
+    <h2 class="text-xl font-semibold mb-4">
+      Recipe Ingredients
+    </h2>
+
+    <template data-nested-form-target="template">
+      <%= form.fields_for :meal_ingredients,
+          MealIngredient.new,
+          child_index: "NEW_RECORD" do |recipe_form| %>
+
+        <%= render "recipe_fields", recipe_form: recipe_form %>
+
+      <% end %>
+    </template>
+
+    <div data-nested-form-target="container">
+      <%= form.fields_for :meal_ingredients do |recipe_form| %>
+
+        <%= render "recipe_fields", recipe_form: recipe_form %>
+
+      <% end %>
+    </div>
+
+    <button type="button"
+            data-action="click->nested-form#add"
+            class="text-emerald-600 font-medium">
+      + Add Ingredient
+    </button>
+
+  </div>
+
+  <div class="flex items-center gap-4">
+    <%= form.submit class: "bg-emerald-600 text-white px-4 py-2 rounded cursor-pointer" %>
+
+    <%= link_to "Cancel", admin_meals_path,
+        class: "text-gray-600" %>
+  </div>
+
+<% end %>

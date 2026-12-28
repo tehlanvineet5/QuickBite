@@ -15,6 +15,8 @@ Rails.application.routes.draw do
     resources :inventories, only: [ :index, :show, :new, :create ] do
       resources :stock_movements, only: [ :new, :create ]
     end
+
+    resources :meals, except: [ :destroy ]
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
