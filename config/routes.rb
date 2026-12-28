@@ -11,6 +11,10 @@ Rails.application.routes.draw do
     end
 
     resources :ingredients, except: :show
+
+    resources :inventories, only: [ :index, :show, :new, :create ] do
+      resources :stock_movements, only: [ :new, :create ]
+    end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_064802) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_055534) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,6 +30,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_064802) do
     t.check_constraint "unit = ANY (ARRAY[0, 1, 2])", name: "ingredients_unit_check"
   end
 
+  create_table "inventories", force: :cascade do |t|
+    t.bigint "location_id", null: false
+    t.bigint "ingredient_id", null: false
+    t.decimal "quantity", precision: 12, scale: 3, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ingredient_id"], name: "index_inventories_on_ingredient_id"
+    t.index ["location_id", "ingredient_id"], name: "index_inventories_on_location_id_and_ingredient_id", unique: true
+    t.check_constraint "quantity >= 0::numeric", name: "inventories_quantity_check"
+  end
+
   create_table "locations", force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
@@ -45,6 +56,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_064802) do
     t.index ["slug"], name: "index_locations_on_slug", unique: true
     t.check_constraint "closing_time > opening_time", name: "locations_operating_hours_check"
     t.check_constraint "pickup_capacity >= 1 AND pickup_capacity <= 100", name: "locations_pickup_capacity_check"
+  end
+
+  create_table "stock_movements", force: :cascade do |t|
+    t.bigint "inventory_id", null: false
+    t.bigint "user_id"
+    t.integer "movement_type", null: false
+    t.decimal "quantity_change", precision: 12, scale: 3, null: false
+    t.decimal "balance_after", precision: 12, scale: 3, null: false
+    t.string "reason", null: false
+    t.datetime "created_at", null: false
+    t.index ["inventory_id"], name: "index_stock_movements_on_inventory_id"
+    t.index ["user_id"], name: "index_stock_movements_on_user_id"
+    t.check_constraint "balance_after >= 0::numeric", name: "stock_movements_balance_check"
+    t.check_constraint "movement_type = 0 AND quantity_change > 0::numeric OR (movement_type = ANY (ARRAY[1, 2])) AND quantity_change < 0::numeric", name: "stock_movements_quantity_change_check"
+    t.check_constraint "movement_type = ANY (ARRAY[0, 1, 2])", name: "stock_movements_type_check"
   end
 
   create_table "users", force: :cascade do |t|
@@ -66,4 +92,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_064802) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.check_constraint "role::text = ANY (ARRAY['customer'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
+
+  add_foreign_key "inventories", "ingredients"
+  add_foreign_key "inventories", "locations"
+  add_foreign_key "stock_movements", "inventories"
+  add_foreign_key "stock_movements", "users"
 end
