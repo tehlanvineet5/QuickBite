@@ -1,0 +1,111 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Ingredients</h1>
+
+      <p class="mt-1 text-sm text-gray-500">
+        Manage ingredients, measurement units and pricing.
+      </p>
+    </div>
+
+    <%= link_to "Add Ingredient", new_admin_ingredient_path,
+          class: "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700" %>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-xl border border-gray-200 bg-white p-5">
+      <p class="text-sm text-gray-500">Total Ingredients</p>
+
+      <p class="mt-2 text-2xl font-bold text-gray-900">
+        <%= @ingredients.size %>
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-5">
+      <p class="text-sm text-gray-500">Vegetarian</p>
+
+      <p class="mt-2 text-2xl font-bold text-emerald-600">
+        <%= @ingredients.count(&:vegetarian?) %>
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-5">
+      <p class="text-sm text-gray-500">Non-Vegetarian</p>
+
+      <p class="mt-2 text-2xl font-bold text-red-600">
+        <%= @ingredients.count(&:non_vegetarian?) %>
+      </p>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-gray-200 bg-gray-50 text-gray-600">
+        <tr>
+          <th class="px-5 py-4">Name</th>
+          <th class="px-5 py-4">Measurement unit</th>
+          <th class="px-5 py-4">Configured price</th>
+          <th class="px-5 py-4">Dietary type</th>
+          <th class="px-5 py-4 text-right">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-gray-200">
+        <% @ingredients.each do |ingredient| %>
+          <tr class="hover:bg-gray-50">
+            <td class="px-5 py-4 font-medium text-gray-900">
+              <%= ingredient.name %>
+            </td>
+
+            <td class="px-5 py-4">
+              <%= ingredient.unit.humanize %>
+            </td>
+
+            <td class="whitespace-nowrap px-5 py-4">
+              <%= number_to_currency(ingredient.price, unit: "₹") %>
+              /
+              <%= number_with_precision(
+                    ingredient.pricing_quantity,
+                    precision: 3,
+                    strip_insignificant_zeros: true
+                  ) %>
+              <%= ingredient_unit_symbol(ingredient) %>
+            </td>
+
+            <td class="px-5 py-4">
+              <% if ingredient.vegetarian? %>
+                <span class="whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                  Vegetarian
+                </span>
+              <% else %>
+                <span class="whitespace-nowrap rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
+                  Non-Vegetarian
+                </span>
+              <% end %>
+            </td>
+
+            <td class="px-5 py-4">
+              <div class="flex items-center justify-end gap-4">
+                <%= link_to "Edit", edit_admin_ingredient_path(ingredient),
+                      class: "font-medium text-emerald-600 hover:text-emerald-800" %>
+
+                <%= button_to "Delete", admin_ingredient_path(ingredient),
+                      method: :delete,
+                      form: { data: { turbo_confirm: "Are you sure you want to delete this ingredient?" } },
+                      class: "font-medium text-red-600 hover:text-red-800" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+
+        <% if @ingredients.empty? %>
+          <tr>
+            <td colspan="5" class="px-5 py-10 text-center text-gray-500">
+              No ingredients found. Add an ingredient to get started.
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
