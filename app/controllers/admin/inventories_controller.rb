@@ -1,7 +1,7 @@
 module Admin
   class InventoriesController < BaseController
     before_action :set_inventory, only: :show
-    before_action :load_form_options, only: [ :new, :create ]
+    before_action :load_form_options, only: [ :new ]
 
     def index
       @locations = Location.order(name: :asc).load
@@ -28,6 +28,7 @@ module Admin
                     notice: "Inventory created successfully.",
                     status: :see_other
       else
+        load_form_options
         render :new, status: :unprocessable_entity
       end
     end

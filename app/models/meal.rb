@@ -33,7 +33,10 @@ class Meal < ApplicationRecord
   end
 
   def selling_price
-    cost = ingredient_cost
+    price_with_markup(ingredient_cost)
+  end
+
+  def price_with_markup(cost)
     markup = cost * markup_percentage / 100
 
     (cost + markup).round(2)
@@ -87,6 +90,10 @@ class Meal < ApplicationRecord
   end
 
   def validate_images
+    if images.empty?
+      errors.add(:images, "must have at least one image")
+    end
+
     images.each do |image|
       validate_image_type(image)
       validate_image_size(image)
@@ -94,16 +101,16 @@ class Meal < ApplicationRecord
   end
 
   def validate_image_type(image)
-    allowed_types = [ "image/jpeg", "image/png", "image/webp" ]
+    allowed_types = [ "image/jpeg", "image/png" ]
 
     unless allowed_types.include?(image.content_type)
-      errors.add(:images, "must be JPEG, PNG or WebP")
+      errors.add(:images, "must be JPEG or PNG")
     end
   end
 
   def validate_image_size(image)
-    if image.byte_size > 5.megabytes
-      errors.add(:images, "must be smaller than or equal to 5 MB")
+    if image.byte_size > 2.megabytes
+      errors.add(:images, "must be smaller than or equal to 2 MB")
     end
   end
 end

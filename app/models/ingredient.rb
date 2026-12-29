@@ -30,35 +30,19 @@ class Ingredient < ApplicationRecord
     less_than_or_equal_to: 99_999_999.99
   }
 
-  validate :whole_number_pricing_quantity, if: :piece?
+  validates :pricing_quantity, whole_number: true, if: :piece?
 
   validate :prevent_unit_change, on: :update
 
   after_update_commit :broadcast_meal_prices, if: :pricing_changed?
 
   def price_for(quantity)
-    quantity = BigDecimal(quantity.to_s)
-
-    unless quantity.finite? && quantity.positive?
-      raise ArgumentError, "Quantity must be a positive number"
-    end
-
-    if piece? && quantity.frac.nonzero?
-      raise ArgumentError, "Quantity must be a whole number for piece-based ingredients"
-    end
+    quantity = validate_pricing_amount!(quantity)
 
     price * quantity / pricing_quantity
   end
 
   private
-
-  def whole_number_pricing_quantity
-    return if pricing_quantity.blank?
-
-    unless pricing_quantity.finite? && pricing_quantity.frac.zero?
-      errors.add(:pricing_quantity, "must be a whole number for piece-based ingredients")
-    end
-  end
 
   def prevent_unit_change
     return unless will_save_change_to_unit?
@@ -98,16 +82,34 @@ class Ingredient < ApplicationRecord
       next unless recipe.ingredient_id == id
       next unless recipe.extra_allowed?
 
-      html = ApplicationController.render(
-        partial: "admin/meals/extra_price",
-        locals: { recipe: recipe }
-      )
-
-      Turbo::StreamsChannel.broadcast_replace_to(
-        "admin_meals",
-        target: "extra_price_meal_ingredient_#{recipe.id}",
-        html: html
-      )
+      broadcast_extra_price(recipe)
     end
+  end
+
+  def broadcast_extra_price(recipe)
+    html = ApplicationController.render(
+      partial: "admin/meals/extra_price",
+      locals: { recipe: recipe }
+    )
+
+    Turbo::StreamsChannel.broadcast_replace_to(
+      "admin_meals",
+      target: "extra_price_meal_ingredient_#{recipe.id}",
+      html: html
+    )
+  end
+
+  def validate_pricing_amount!(quantity)
+    quantity = BigDecimal(quantity.to_s)
+
+    unless quantity.finite? && quantity.positive?
+      raise ArgumentError, "Quantity must be a positive number"
+    end
+
+    if piece? && quantity.frac.nonzero?
+      raise ArgumentError, "Quantity must be a whole number for piece-based ingredients"
+    end
+
+    quantity
   end
 end

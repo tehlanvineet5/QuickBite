@@ -11,34 +11,14 @@ class Inventory < ApplicationRecord
     less_than_or_equal_to: 999_999_999.999
   }
 
-  validate :whole_number_quantity, if: -> { ingredient&.piece? }
+  validates :quantity, whole_number: true, if: -> { ingredient&.piece? }
 
   def record_movement!(movement_type:, quantity:, user:, reason:)
-    amount = BigDecimal(quantity.to_s, exception: false)
-
-    unless amount&.finite? && amount.positive?
-      raise ArgumentError, "Quantity must be a positive number"
-    end
-
-    unless amount == amount.round(3)
-      raise ArgumentError, "Quantity cannot have more than 3 decimal places"
-    end
+    amount = validate_movement_quantity!(quantity)
+    quantity_change = signed_quantity(movement_type, amount)
 
     with_lock do
-      quantity_change = case movement_type.to_s
-      when "stock_in"
-        amount
-      when "stock_out", "wastage"
-        -amount
-      else
-        raise ArgumentError, "Invalid movement type"
-      end
-
-      new_balance = self.quantity + quantity_change
-
-      if new_balance.negative?
-        raise ArgumentError, "Insufficient stock"
-      end
+      new_balance = calculate_new_balance!(quantity_change)
 
       update!(quantity: new_balance)
 
@@ -54,11 +34,38 @@ class Inventory < ApplicationRecord
 
   private
 
-  def whole_number_quantity
-    return if quantity.blank?
+  def validate_movement_quantity!(quantity)
+    amount = BigDecimal(quantity.to_s, exception: false)
 
-    unless quantity.finite? && quantity.frac.zero?
-      errors.add(:quantity, "must be a whole number for piece-based ingredients")
+    unless amount&.finite? && amount.positive?
+      raise ArgumentError, "Quantity must be a positive number"
     end
+
+    unless amount == amount.round(3)
+      raise ArgumentError, "Quantity cannot have more than 3 decimal places"
+    end
+
+    amount
+  end
+
+  def signed_quantity(movement_type, amount)
+    case movement_type.to_s
+    when "stock_in"
+      amount
+    when "stock_out", "wastage"
+      -amount
+    else
+      raise ArgumentError, "Invalid movement type"
+    end
+  end
+
+  def calculate_new_balance!(quantity_change)
+    new_balance = quantity + quantity_change
+
+    if new_balance.negative?
+      raise ArgumentError, "Insufficient stock"
+    end
+
+    new_balance
   end
 end
