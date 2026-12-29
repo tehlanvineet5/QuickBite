@@ -13,6 +13,14 @@ class Inventory < ApplicationRecord
 
   validates :quantity, whole_number: true, if: -> { ingredient&.piece? }
 
+  def self.ransackable_attributes(auth_object = nil)
+    [ "location_id", "quantity" ]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    [ "ingredient", "location" ]
+  end
+
   def record_movement!(movement_type:, quantity:, user:, reason:)
     amount = validate_movement_quantity!(quantity)
     quantity_change = signed_quantity(movement_type, amount)

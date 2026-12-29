@@ -4,6 +4,7 @@
       <h1 class="text-3xl font-bold text-gray-900">
         Locations
       </h1>
+
       <p class="mt-2 text-sm text-gray-500">
         Manage your restaurant outlets and operating hours.
       </p>
@@ -15,37 +16,78 @@
   </div>
 
   <div class="grid grid-cols-3 gap-6">
+
     <div class="rounded-xl border border-gray-200 bg-white p-6">
       <p class="text-sm text-gray-500">Total locations</p>
+
       <p class="mt-2 text-2xl font-bold text-emerald-800">
-        <%= @locations.size %>
+        <%= @all_locations.size %>
       </p>
     </div>
 
     <div class="rounded-xl border border-gray-200 bg-white p-6">
       <p class="text-sm text-gray-500">Default location</p>
+
       <p class="mt-2 text-2xl font-bold text-emerald-800">
-        <%= @locations.find(&:default_location?)&.name || "Not configured" %>
+        <%= @all_locations.find(&:default_location?)&.name || "Not configured" %>
       </p>
     </div>
 
     <div class="rounded-xl border border-gray-200 bg-white p-6">
       <p class="text-sm text-gray-500">Total pickup capacity</p>
+
       <p class="mt-2 text-2xl font-bold text-emerald-800">
-        <%= @locations.sum(&:pickup_capacity) %>
+        <%= @all_locations.sum(&:pickup_capacity) %>
       </p>
     </div>
+
   </div>
 
   <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
-    <div class="border-b border-gray-200 px-6 py-5">
+
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 px-6 py-5">
+
       <h2 class="text-lg font-semibold text-gray-900">
         All locations
       </h2>
+
+      <%= search_form_for @q,
+          url: admin_locations_path,
+          method: :get,
+          class: "flex flex-wrap items-center gap-3" do |f| %>
+
+        <div class="relative">
+
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+               xmlns="http://www.w3.org/2000/svg"
+               fill="none"
+               viewBox="0 0 24 24"
+               stroke-width="1.5"
+               stroke="currentColor"
+               aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m16 16 4 4" />
+          </svg>
+
+          <%= f.search_field :name_or_address_cont,
+              placeholder: "Search locations...",
+              aria: { label: "Search by name or address" },
+              class: "w-64 rounded-lg border border-gray-200 bg-gray-50 py-2 pl-10 pr-3 text-sm focus:border-emerald-600 focus:outline-none" %>
+
+        </div>
+
+        <%= render "admin/shared/search_actions",
+            form: f,
+            reset_path: admin_locations_path %>
+
+      <% end %>
+
     </div>
 
     <% if @locations.any? %>
+
       <table class="w-full text-left text-sm">
+
         <thead class="bg-gray-50 text-gray-500">
           <tr>
             <th class="px-6 py-4 font-medium">Location</th>
@@ -57,12 +99,16 @@
         </thead>
 
         <tbody class="divide-y divide-gray-100">
+
           <% @locations.each do |location| %>
+
             <tr class="hover:bg-gray-50">
+
               <td class="px-6 py-5">
                 <p class="font-semibold text-gray-900">
                   <%= location.name %>
                 </p>
+
                 <p class="mt-1 text-xs text-gray-500">
                   <%= location.address %>
                 </p>
@@ -80,23 +126,30 @@
 
               <td class="px-6 py-5">
                 <% if location.default_location? %>
+
                   <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
                     Default
                   </span>
+
                 <% else %>
+
                   <span class="text-xs text-gray-500">
                     Standard
                   </span>
+
                 <% end %>
               </td>
 
               <td class="px-6 py-5">
+
                 <div class="flex items-center gap-4">
+
                   <%= link_to "Edit",
                       edit_admin_location_path(location),
                       class: "font-medium text-emerald-700 hover:underline" %>
 
                   <% unless location.default_location? %>
+
                     <%= button_to "Set default",
                         set_default_admin_location_path(location),
                         method: :patch,
@@ -111,18 +164,45 @@
                           }
                         },
                         class: "cursor-pointer font-medium text-red-600 hover:underline" %>
+
                   <% end %>
+
                 </div>
               </td>
+
             </tr>
+
           <% end %>
+
         </tbody>
       </table>
-    <% else %>
+
+    <% elsif @all_locations.any? %>
+
       <div class="px-6 py-16 text-center">
+
+        <h3 class="text-lg font-semibold text-gray-900">
+          No matching locations
+        </h3>
+
+        <p class="mt-2 text-sm text-gray-500">
+          Try a different search term.
+        </p>
+
+        <%= link_to "Clear search",
+            admin_locations_path,
+            class: "mt-5 inline-block font-medium text-emerald-700" %>
+
+      </div>
+
+    <% else %>
+
+      <div class="px-6 py-16 text-center">
+
         <h3 class="text-lg font-semibold text-gray-900">
           No locations yet
         </h3>
+
         <p class="mt-2 text-sm text-gray-500">
           Add your first restaurant location to get started.
         </p>
@@ -130,7 +210,10 @@
         <%= link_to "Add your first location",
             new_admin_location_path,
             class: "mt-5 inline-block rounded-lg bg-emerald-800 px-5 py-3 text-sm font-semibold text-white" %>
+
       </div>
+
     <% end %>
+
   </div>
 </div>

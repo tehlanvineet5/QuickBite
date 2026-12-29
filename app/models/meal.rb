@@ -52,6 +52,13 @@ class Meal < ApplicationRecord
     "vegetarian"
   end
 
+  def self.ransackable_attributes(auth_object = nil)
+    [ "name", "description", "active", "markup_percentage" ]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    [ "ingredients" ]
+  end
   private
 
   def at_least_one_ingredient

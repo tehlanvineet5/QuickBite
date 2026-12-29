@@ -1,7 +1,9 @@
 <div class="space-y-6">
+
   <div class="flex items-center justify-between">
     <div>
       <h1 class="text-2xl font-bold text-gray-900">Inventory</h1>
+
       <p class="mt-1 text-sm text-gray-500">
         Manage ingredient stock across locations.
       </p>
@@ -11,74 +13,134 @@
         class: "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700" %>
   </div>
 
-  <div class="rounded-lg border border-gray-200 bg-white p-4">
-    <%= form_with url: admin_inventories_path, method: :get,
-        class: "flex items-end gap-3" do |form| %>
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
 
-      <div>
-        <%= form.label :location_id, "Filter by location",
-            class: "mb-2 block text-sm font-medium text-gray-700" %>
+    <%= search_form_for @q,
+        url: admin_inventories_path,
+        method: :get,
+        class: "space-y-4 border-b border-gray-200 p-5" do |f| %>
 
-        <%= form.collection_select :location_id,
-            @locations, :id, :name,
-            { include_blank: "All locations", selected: params[:location_id] },
-            { class: "rounded-lg border border-gray-300 px-3 py-2" } %>
+      <div class="flex items-center justify-between gap-4">
+
+        <h2 class="text-lg font-semibold text-gray-900">
+          All inventory
+        </h2>
+
+        <%= f.search_field :ingredient_name_cont,
+            placeholder: "Search ingredients...",
+            aria: { label: "Search ingredients" },
+            class: "w-64 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm focus:border-emerald-600 focus:outline-none" %>
+
       </div>
 
-      <%= form.submit "Filter",
-          class: "cursor-pointer rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white" %>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 
-      <%= link_to "Clear", admin_inventories_path,
-          class: "rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700" %>
+        <div>
+          <%= f.label :location_id_eq, "Location",
+              class: "mb-1 block text-xs font-medium text-gray-600" %>
+
+          <%= f.collection_select :location_id_eq,
+              @locations, :id, :name,
+              { include_blank: "All locations" },
+              { class: "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm" } %>
+        </div>
+
+        <div>
+          <%= f.label :quantity_gteq, "Minimum quantity",
+              class: "mb-1 block text-xs font-medium text-gray-600" %>
+
+          <%= f.number_field :quantity_gteq,
+              min: 0,
+              step: 0.001,
+              placeholder: "Min",
+              class: "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :quantity_lteq, "Maximum quantity",
+              class: "mb-1 block text-xs font-medium text-gray-600" %>
+
+          <%= f.number_field :quantity_lteq,
+              min: 0,
+              step: 0.001,
+              placeholder: "Max",
+              class: "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" %>
+        </div>
+
+      </div>
+
+      <div class="flex items-center justify-end gap-4">
+
+        <%= render "admin/shared/search_actions",
+            form: f,
+            reset_path: admin_inventories_path %>
+
+      </div>
+
     <% end %>
-  </div>
 
-  <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-    <table class="w-full text-left text-sm">
-      <thead class="bg-gray-50 text-gray-600">
-        <tr>
-          <th class="px-4 py-3">Location</th>
-          <th class="px-4 py-3">Ingredient</th>
-          <th class="px-4 py-3">Available stock</th>
-          <th class="px-4 py-3">Actions</th>
-        </tr>
-      </thead>
+    <div class="overflow-x-auto">
 
-      <tbody class="divide-y divide-gray-200">
-        <% @inventories.each do |inventory| %>
+      <table class="w-full text-left text-sm">
+
+        <thead class="bg-gray-50 text-gray-600">
           <tr>
-            <td class="px-4 py-3">
-              <%= inventory.location.name %>
-            </td>
-
-            <td class="px-4 py-3 font-medium">
-              <%= inventory.ingredient.name %>
-            </td>
-
-            <td class="px-4 py-3">
-              <%= number_with_precision(
-                  inventory.quantity,
-                  precision: 3,
-                  strip_insignificant_zeros: true
-              ) %>
-              <%= ingredient_unit_symbol(inventory.ingredient) %>
-            </td>
-
-            <td class="px-4 py-3">
-              <%= link_to "View Details", admin_inventory_path(inventory),
-                  class: "font-medium text-emerald-600 hover:text-emerald-800" %>
-            </td>
+            <th class="px-4 py-3">Location</th>
+            <th class="px-4 py-3">Ingredient</th>
+            <th class="px-4 py-3">Available stock</th>
+            <th class="px-4 py-3">Actions</th>
           </tr>
-        <% end %>
+        </thead>
 
-        <% if @inventories.empty? %>
-          <tr>
-            <td colspan="4" class="px-4 py-8 text-center text-gray-500">
-              No inventory records found.
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+        <tbody class="divide-y divide-gray-200">
+
+          <% @inventories.each do |inventory| %>
+
+            <tr class="hover:bg-gray-50">
+
+              <td class="px-4 py-3">
+                <%= inventory.location.name %>
+              </td>
+
+              <td class="px-4 py-3 font-medium">
+                <%= inventory.ingredient.name %>
+              </td>
+
+              <td class="px-4 py-3">
+
+                <%= number_with_precision(
+                    inventory.quantity,
+                    precision: 3,
+                    strip_insignificant_zeros: true
+                ) %>
+
+                <%= ingredient_unit_symbol(inventory.ingredient) %>
+
+              </td>
+
+              <td class="px-4 py-3">
+
+                <%= link_to "View Details", admin_inventory_path(inventory),
+                    class: "font-medium text-emerald-600 hover:text-emerald-800" %>
+
+              </td>
+
+            </tr>
+
+          <% end %>
+
+          <% if @inventories.empty? %>
+
+            <tr>
+              <td colspan="4" class="px-4 py-8 text-center text-gray-500">
+                No matching inventory records found.
+              </td>
+            </tr>
+
+          <% end %>
+
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>

@@ -3,7 +3,15 @@ module Admin
     before_action :set_ingredient, only: [ :edit, :update, :destroy ]
 
     def index
-      @ingredients = Ingredient.order(name: :asc).load
+      @all_ingredients = Ingredient.order(name: :asc).load
+
+      @q = Ingredient.ransack(params[:q])
+
+      @ingredients = if params[:q].blank?
+        @all_ingredients
+      else
+        @q.result.order(name: :asc).load
+      end
     end
 
     def new

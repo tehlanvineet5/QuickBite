@@ -6,14 +6,12 @@ module Admin
     def index
       @locations = Location.order(name: :asc).load
 
-      @inventories = Inventory.includes(:location, :ingredient)
-                              .order(id: :desc)
+      @q = Inventory.ransack(params[:q])
 
-      if params[:location_id].present?
-        @inventories = @inventories.where(location_id: params[:location_id])
-      end
-
-      @inventories.load
+      @inventories = @q.result
+                       .includes(:location, :ingredient)
+                       .order(id: :desc)
+                       .load
     end
 
     def new
