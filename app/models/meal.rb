@@ -22,6 +22,8 @@ class Meal < ApplicationRecord
   validate :positive_selling_price, if: :active?
   validate :validate_images
 
+  after_save_commit :broadcast_customer_catalogue
+
   def ingredient_cost
     total = 0
 
@@ -59,7 +61,14 @@ class Meal < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     [ "ingredients" ]
   end
+
   private
+
+  def broadcast_customer_catalogue
+    Turbo::StreamsChannel.broadcast_refresh_to(
+      "customer_catalogue"
+    )
+  end
 
   def at_least_one_ingredient
     if remaining_recipes.empty?

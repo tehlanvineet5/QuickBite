@@ -13,6 +13,8 @@ class Inventory < ApplicationRecord
 
   validates :quantity, whole_number: true, if: -> { ingredient&.piece? }
 
+  after_commit :broadcast_customer_menu
+
   def self.ransackable_attributes(auth_object = nil)
     [ "location_id", "quantity" ]
   end
@@ -41,6 +43,13 @@ class Inventory < ApplicationRecord
   end
 
   private
+
+  def broadcast_customer_menu
+    Turbo::StreamsChannel.broadcast_refresh_to(
+      "customer_menu",
+      location_id
+    )
+  end
 
   def validate_movement_quantity!(quantity)
     amount = BigDecimal(quantity.to_s, exception: false)
