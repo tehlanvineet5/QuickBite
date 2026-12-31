@@ -2,6 +2,7 @@ class Meal < ApplicationRecord
   has_many :meal_ingredients, inverse_of: :meal,
                               dependent: :restrict_with_error
   has_many :ingredients, through: :meal_ingredients
+  has_many :cart_items, dependent: :restrict_with_error
 
   has_many_attached :images
 

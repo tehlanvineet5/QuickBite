@@ -1,0 +1,49 @@
+<div class="mx-auto max-w-2xl rounded-xl border bg-white p-6">
+
+  <h1 class="mb-4 text-2xl font-bold">
+    Customize <%= @meal.name %>
+  </h1>
+
+  <p>Quantity: <%= @quantity %></p>
+
+  <p>
+    Meal price:
+    <%= number_to_currency(@meal.selling_price * @quantity, unit: "₹") %>
+  </p>
+
+  <%= form_with url: cart_items_path,
+      scope: :cart_item,
+      class: "mt-6 space-y-5" do |form| %>
+
+    <%= form.hidden_field :meal_id, value: @meal.id %>
+    <%= form.hidden_field :location_id, value: @location.id %>
+    <%= form.hidden_field :quantity, value: @quantity %>
+
+    <% @extra_recipes.each do |recipe| %>
+
+      <div class="flex items-center justify-between border-b pb-4">
+
+        <div>
+          <p><%= recipe.ingredient.name %></p>
+
+          <p class="text-sm text-gray-500">
+            + <%= number_to_currency(recipe.extra_price, unit: "₹") %>
+          </p>
+        </div>
+
+        <%= select_tag "cart_item[extras][#{recipe.ingredient_id}]",
+            options_for_select(0..@quantity),
+            class: "rounded-lg border px-4 py-2" %>
+
+      </div>
+
+    <% end %>
+
+    <%= form.submit "Confirm and Add to Cart",
+        class: "w-full cursor-pointer rounded-lg bg-emerald-800 px-4 py-3 text-white" %>
+
+    <%= link_to "Cancel", root_path %>
+
+  <% end %>
+
+</div>

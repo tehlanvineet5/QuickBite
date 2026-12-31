@@ -1,5 +1,8 @@
 class HomeController < ApplicationController
   def index
+    @cart = current_user&.cart
+    @cart_has_items = @cart.present? && @cart.cart_items.any?
+
     @locations = Location.order(name: :asc).load
     @location = selected_location
     @dietary_type = selected_dietary_type
@@ -10,6 +13,8 @@ class HomeController < ApplicationController
   private
 
   def selected_location
+    return @cart.location if @cart_has_items
+
     location = find_location(params[:location_id])
 
     if location

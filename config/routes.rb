@@ -1,6 +1,13 @@
 Rails.application.routes.draw do
   devise_for :users, controllers: { registrations: "users/registrations" }
   root "home#index"
+
+  resource :cart, only: :show do
+    patch :change_location
+
+    resources :items, controller: "cart_items",
+                      only: [ :new, :create, :update, :destroy ]
+  end
   namespace :admin do
     root "dashboard#index"
 

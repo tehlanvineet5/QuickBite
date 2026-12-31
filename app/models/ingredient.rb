@@ -16,6 +16,7 @@ class Ingredient < ApplicationRecord
 
   has_many :meal_ingredients, dependent: :restrict_with_error
   has_many :meals, through: :meal_ingredients
+  has_many :cart_item_extras, dependent: :restrict_with_error
 
   validates :name, presence: true,
                    uniqueness: { case_sensitive: false }

@@ -5,6 +5,7 @@
 <% if @location %>
   <%= turbo_stream_from "customer_menu", @location.id %>
 <% end %>
+
 <div class="space-y-8">
 
   <div class="flex flex-wrap items-center justify-end gap-5">
@@ -15,6 +16,10 @@
         <%= link_to "Admin Dashboard", admin_root_path,
             class: "auth-link" %>
       <% end %>
+
+      <%= link_to "Cart (#{@cart&.total_quantity || 0})",
+          cart_path,
+          class: "rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white" %>
 
       <%= link_to "Account Settings", edit_user_registration_path,
           class: "auth-link" %>
@@ -52,11 +57,18 @@
 
     <% if @location %>
 
-      <%= form_with url: root_path,
-          method: :get,
+      <%= form_with url: (user_signed_in? ? change_location_cart_path : root_path),
+          method: (user_signed_in? ? :patch : :get),
+          data: (@cart_has_items ? {
+            turbo_confirm: "Changing location will clear your cart. Continue?"
+          } : {}),
           class: "flex flex-wrap items-end gap-4" do |form| %>
 
         <%= form.hidden_field :dietary_type, value: @dietary_type %>
+
+        <% if @cart_has_items %>
+          <%= form.hidden_field :confirm_clear, value: "1" %>
+        <% end %>
 
         <div class="flex-1">
 
@@ -125,13 +137,14 @@
 
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-      <%= render partial: "meal_card",
-        collection: @meals,
-        as: :meal,
-        locals: {
-          available_quantities: @available_quantities,
-          pickup_capacity: @location.pickup_capacity
-        } %>
+        <%= render partial: "meal_card",
+            collection: @meals,
+            as: :meal,
+            locals: {
+              available_quantities: @available_quantities,
+              pickup_capacity: @location.pickup_capacity,
+              location_id: @location.id
+            } %>
 
       </div>
 

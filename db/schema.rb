@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_114916) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_074839) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_114916) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "cart_item_extras", force: :cascade do |t|
+    t.bigint "cart_item_id", null: false
+    t.bigint "ingredient_id", null: false
+    t.integer "applied_quantity", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cart_item_id", "ingredient_id"], name: "index_cart_item_extras_on_cart_item_id_and_ingredient_id", unique: true
+    t.index ["ingredient_id"], name: "index_cart_item_extras_on_ingredient_id"
+    t.check_constraint "applied_quantity > 0", name: "cart_item_extras_applied_quantity_positive"
+  end
+
+  create_table "cart_items", force: :cascade do |t|
+    t.bigint "cart_id", null: false
+    t.bigint "meal_id", null: false
+    t.integer "quantity", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cart_id"], name: "index_cart_items_on_cart_id"
+    t.index ["meal_id"], name: "index_cart_items_on_meal_id"
+    t.check_constraint "quantity > 0", name: "cart_items_quantity_positive"
+  end
+
+  create_table "carts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "location_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["location_id"], name: "index_carts_on_location_id"
+    t.index ["user_id"], name: "index_carts_on_user_id", unique: true
   end
 
   create_table "ingredients", force: :cascade do |t|
@@ -145,6 +176,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_114916) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "cart_item_extras", "cart_items"
+  add_foreign_key "cart_item_extras", "ingredients"
+  add_foreign_key "cart_items", "carts"
+  add_foreign_key "cart_items", "meals"
+  add_foreign_key "carts", "locations"
+  add_foreign_key "carts", "users"
   add_foreign_key "inventories", "ingredients"
   add_foreign_key "inventories", "locations"
   add_foreign_key "meal_ingredients", "ingredients"
