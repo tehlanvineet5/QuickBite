@@ -36,6 +36,14 @@ class Location < ApplicationRecord
     end
   end
 
+  def self.ransackable_attributes(auth_object = nil)
+    [ "name", "address" ]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    []
+  end
+
   private
 
   def closing_time_after_opening_time

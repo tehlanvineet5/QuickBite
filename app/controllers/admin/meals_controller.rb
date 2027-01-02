@@ -4,9 +4,13 @@ module Admin
     before_action :load_ingredients, only: [ :new, :edit ]
 
     def index
-      @meals = Meal.with_attached_images
-                  .includes(meal_ingredients: :ingredient)
-                  .order(name: :asc)
+      @q = Meal.ransack(params[:q])
+
+      @meals = @q.result(distinct: true)
+                 .with_attached_images
+                 .preload(meal_ingredients: :ingredient)
+                 .order(name: :asc)
+                 .load
     end
 
     def show

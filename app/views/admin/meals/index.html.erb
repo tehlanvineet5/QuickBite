@@ -1,28 +1,121 @@
 <%= turbo_stream_from "admin_meals" %>
-<div class="mb-8 flex items-center justify-between">
-  <div>
-    <h1 class="text-3xl font-bold tracking-tight">Meals</h1>
-    <p class="mt-1 text-sm text-slate-500">
-      Manage your restaurant menu
-    </p>
+
+<div class="space-y-6">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">Meals</h1>
+
+      <p class="mt-1 text-sm text-slate-500">
+        Manage your restaurant menu
+      </p>
+    </div>
+
+    <%= link_to "+ Add Meal", new_admin_meal_path,
+        class: "rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700" %>
   </div>
 
-  <%= link_to "+ Add Meal", new_admin_meal_path,
-      class: "rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700" %>
+  <div class="rounded-xl border border-gray-200 bg-white">
+
+    <%= search_form_for @q,
+        url: admin_meals_path,
+        method: :get,
+        class: "space-y-4 p-5" do |f| %>
+
+      <div class="flex items-center justify-between gap-4">
+
+        <h2 class="text-lg font-semibold text-gray-900">
+          All meals
+        </h2>
+
+        <%= f.search_field :name_or_description_cont,
+            placeholder: "Search meals...",
+            aria: { label: "Search meals" },
+            class: "w-64 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm focus:border-emerald-600 focus:outline-none" %>
+
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+
+        <div>
+          <%= f.label :ingredients_name_cont, "Ingredient",
+              class: "mb-1 block text-xs font-medium text-gray-600" %>
+
+          <%= f.search_field :ingredients_name_cont,
+              placeholder: "Search ingredient",
+              class: "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :active_eq, "Status",
+              class: "mb-1 block text-xs font-medium text-gray-600" %>
+
+          <%= f.select :active_eq,
+              [ ["Active", "true"], ["Inactive", "false"] ],
+              { include_blank: "All statuses" },
+              { class: "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm" } %>
+        </div>
+
+        <div>
+          <%= f.label :markup_percentage_gteq, "Minimum markup (%)",
+              class: "mb-1 block text-xs font-medium text-gray-600" %>
+
+          <%= f.number_field :markup_percentage_gteq,
+              min: 0,
+              step: 0.01,
+              placeholder: "Min",
+              class: "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :markup_percentage_lteq, "Maximum markup (%)",
+              class: "mb-1 block text-xs font-medium text-gray-600" %>
+
+          <%= f.number_field :markup_percentage_lteq,
+              min: 0,
+              step: 0.01,
+              placeholder: "Max",
+              class: "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" %>
+        </div>
+
+      </div>
+
+      <div class="flex items-center justify-end gap-4">
+
+        <%= render "admin/shared/search_actions",
+            form: f,
+            reset_path: admin_meals_path %>
+
+      </div>
+
+    <% end %>
+
+  </div>
+
+  <% if @meals.empty? %>
+
+    <div class="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
+
+      <h2 class="text-lg font-semibold">
+        No meals found
+      </h2>
+
+      <p class="mt-2 text-sm text-slate-500">
+        Try changing your search filters.
+      </p>
+
+    </div>
+
+  <% else %>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+
+      <%= render partial: "meal_card",
+          collection: @meals,
+          as: :meal %>
+
+    </div>
+
+  <% end %>
+
 </div>
-
-<% if @meals.empty? %>
-  <div class="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-    <h2 class="text-lg font-semibold">No meals found</h2>
-
-    <p class="mt-2 text-sm text-slate-500">
-      Add your first meal to get started.
-    </p>
-  </div>
-<% else %>
-  <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-    <%= render partial: "meal_card",
-        collection: @meals,
-        as: :meal %>
-  </div>
-<% end %>

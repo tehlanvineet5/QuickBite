@@ -36,6 +36,14 @@ class Ingredient < ApplicationRecord
 
   after_update_commit :broadcast_meal_prices, if: :pricing_changed?
 
+  def self.ransackable_attributes(auth_object = nil)
+    [ "name", "unit", "dietary_type", "price" ]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    []
+  end
+
   def price_for(quantity)
     quantity = validate_pricing_amount!(quantity)
 

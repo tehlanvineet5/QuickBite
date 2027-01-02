@@ -3,9 +3,16 @@ module Admin
     before_action :set_location, only: [ :edit, :update, :destroy, :set_default ]
 
     def index
-      @locations = Location.order(default_location: :desc, name: :asc).load
-    end
+      @all_locations = Location.order(default_location: :desc, name: :asc).load
 
+      @q = Location.ransack(params[:q])
+
+      @locations = if params[:q].blank?
+        @all_locations
+      else
+        @q.result.order(default_location: :desc, name: :asc).load
+      end
+    end
     def new
       @location = Location.new
     end
