@@ -1,0 +1,56 @@
+<div class="border rounded-lg p-4 mb-4 space-y-3"
+     data-controller="recipe-fields"
+     data-recipe-row
+     data-persisted="<%= recipe_form.object.persisted? %>"
+     <%= "hidden" if recipe_form.object.marked_for_destruction? %>>
+
+  <div>
+    <%= recipe_form.label :ingredient_id, "Ingredient",
+        class: "block font-medium mb-1" %>
+
+    <%= recipe_form.collection_select :ingredient_id,
+        @ingredients, :id, :name,
+        { prompt: "Select ingredient" },
+        { class: "w-full border rounded p-2" } %>
+  </div>
+
+  <div>
+    <%= recipe_form.label :quantity,
+        class: "block font-medium mb-1" %>
+
+    <%= recipe_form.number_field :quantity,
+        step: 0.001, min: 0.001,
+        class: "w-full border rounded p-2" %>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= recipe_form.check_box :extra_allowed,
+        data: {
+          recipe_fields_target: "extraAllowed",
+          action: "change->recipe-fields#toggleExtra"
+        } %>
+
+    <%= recipe_form.label :extra_allowed, "Allow extra" %>
+  </div>
+
+  <div data-recipe-fields-target="extraSection">
+    <%= recipe_form.label :extra_quantity,
+        class: "block font-medium mb-1" %>
+
+    <%= recipe_form.number_field :extra_quantity,
+        step: 0.001, min: 0.001,
+        class: "w-full border rounded p-2",
+        data: { recipe_fields_target: "extraQuantity" } %>
+  </div>
+
+  <%= recipe_form.hidden_field :_destroy,
+      value: recipe_form.object.marked_for_destruction? ? "1" : "0",
+      data: { destroy_field: true } %>
+
+  <button type="button"
+          data-action="click->nested-form#remove"
+          class="text-red-600">
+    Remove Ingredient
+  </button>
+
+</div>

@@ -1,0 +1,46 @@
+<div class="bg-white p-6 rounded-lg shadow space-y-4"
+     data-controller="meal-images">
+
+  <h2 class="text-xl font-semibold">Meal Images</h2>
+
+  <%= form.hidden_field :images, multiple: true, value: "" %>
+
+  <div class="flex flex-wrap gap-4">
+    <% meal.images_attachments.each do |image| %>
+      <% if image.persisted? %>
+        <div class="space-y-2" data-image-row>
+
+          <%= form.hidden_field :images,
+              multiple: true,
+              value: image.signed_id %>
+
+          <%= image_tag image,
+              class: "h-32 w-32 rounded-lg object-cover" %>
+
+          <button type="button"
+                  data-action="click->meal-images#remove"
+                  class="block text-sm text-red-600 hover:underline">
+            Remove Image
+          </button>
+
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div>
+    <%= form.label :images, "Upload Images",
+        class: "block font-medium mb-2" %>
+
+    <%= form.file_field :images,
+        multiple: true,
+        accept: "image/jpeg,image/png,image/webp",
+        class: "w-full border rounded p-2" %>
+  </div>
+
+  <p class="text-sm text-gray-500">
+    Select multiple JPEG, PNG or WebP images.
+    Maximum 5 MB per image.
+  </p>
+
+</div>

@@ -1,0 +1,38 @@
+<div class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+
+  <%= render "image_carousel", meal: meal %>
+
+  <div class="flex flex-1 flex-col space-y-4 p-5">
+
+    <%= render "meal_badges", meal: meal %>
+
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">
+        <%= meal.name %>
+      </h2>
+
+      <p class="mt-2 line-clamp-2 text-sm text-slate-500">
+        <%= meal.description %>
+      </p>
+    </div>
+
+    <div>
+      <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
+        Selling Price
+      </p>
+
+      <p class="mt-1 text-2xl font-bold text-emerald-700">
+        <%= render "selling_price", meal: meal %>
+      </p>
+    </div>
+
+    <div class="mt-auto flex gap-3 border-t border-slate-100 pt-4">
+      <%= link_to "View Details", admin_meal_path(meal),
+          class: "flex-1 rounded-lg bg-emerald-600 px-3 py-2.5 text-center text-sm font-medium text-white hover:bg-emerald-700" %>
+
+      <%= link_to "Edit", edit_admin_meal_path(meal),
+          class: "flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    </div>
+
+  </div>
+</div>
