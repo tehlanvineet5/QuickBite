@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_062737) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_114916) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,7 +51,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_062737) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index "lower((name)::text)", name: "index_ingredients_on_lower_name", unique: true
-    t.check_constraint "dietary_type = ANY (ARRAY[0, 1])", name: "ingredients_dietary_type_check"
     t.check_constraint "price >= 0::numeric", name: "ingredients_price_check"
     t.check_constraint "pricing_quantity > 0::numeric", name: "ingredients_pricing_quantity_check"
     t.check_constraint "unit <> 2 OR pricing_quantity = trunc(pricing_quantity)", name: "ingredients_piece_quantity_check"
@@ -122,7 +121,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_062737) do
     t.index ["user_id"], name: "index_stock_movements_on_user_id"
     t.check_constraint "balance_after >= 0::numeric", name: "stock_movements_balance_check"
     t.check_constraint "movement_type = 0 AND quantity_change > 0::numeric OR (movement_type = ANY (ARRAY[1, 2])) AND quantity_change < 0::numeric", name: "stock_movements_quantity_change_check"
-    t.check_constraint "movement_type = ANY (ARRAY[0, 1, 2])", name: "stock_movements_type_check"
   end
 
   create_table "users", force: :cascade do |t|

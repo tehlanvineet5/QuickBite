@@ -8,7 +8,7 @@ class StockMovement < ApplicationRecord
     wastage: 2
   }, validate: true
 
-  validates :user, :reason, presence: true
+  validates :reason, presence: true
 
   validates :quantity_change, presence: true, numericality: {
     other_than: 0,
@@ -21,8 +21,11 @@ class StockMovement < ApplicationRecord
     less_than_or_equal_to: 999_999_999.999
   }
 
+  validates :quantity_change, :balance_after,
+          whole_number: true,
+          if: -> { inventory&.ingredient&.piece? }
+
   validate :quantity_change_matches_movement_type
-  validate :whole_number_quantities, if: -> { inventory&.ingredient&.piece? }
 
   private
 
@@ -33,18 +36,6 @@ class StockMovement < ApplicationRecord
       errors.add(:quantity_change, "must be positive for stock in")
     elsif (stock_out? || wastage?) && !quantity_change.negative?
       errors.add(:quantity_change, "must be negative for stock out or wastage")
-    end
-  end
-
-  def whole_number_quantities
-    [ :quantity_change, :balance_after ].each do |attribute|
-      value = public_send(attribute)
-
-      next if value.blank?
-
-      unless value.finite? && value.frac.zero?
-        errors.add(attribute, "must be a whole number for piece-based ingredients")
-      end
     end
   end
 end

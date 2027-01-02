@@ -34,13 +34,13 @@
 
     <%= form.file_field :images,
         multiple: true,
-        accept: "image/jpeg,image/png,image/webp",
+        accept: "image/jpeg,image/png",
         class: "w-full border rounded p-2" %>
   </div>
 
   <p class="text-sm text-gray-500">
-    Select multiple JPEG, PNG or WebP images.
-    Maximum 5 MB per image.
+    At least one image is required. Select JPEG or PNG images.
+    Maximum 2 MB per image.
   </p>
 
 </div>
