@@ -1,0 +1,70 @@
+<% available_quantity = available_quantities.fetch(meal.id) %>
+<% maximum_quantity = [available_quantity, pickup_capacity].min %>
+
+<div class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+  <%= render "admin/meals/image_carousel", meal: meal %>
+
+  <div class="flex flex-1 flex-col space-y-4 p-5">
+
+    <div>
+      <% if meal.dietary_type == "vegetarian" %>
+        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+          Vegetarian
+        </span>
+      <% else %>
+        <span class="rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
+          Non-Vegetarian
+        </span>
+      <% end %>
+    </div>
+
+    <h2 class="text-xl font-bold text-slate-900">
+      <%= meal.name %>
+    </h2>
+
+    <p class="text-sm text-slate-500">
+      <%= meal.description %>
+    </p>
+
+    <p class="text-2xl font-bold text-emerald-800">
+      <%= number_to_currency(meal.selling_price, unit: "₹") %>
+    </p>
+
+    <p class="text-sm font-medium text-emerald-700">
+      <%= available_quantity %> available
+    </p>
+
+    <div class="flex items-center justify-between">
+
+      <%= label_tag dom_id(meal, :quantity), "Quantity",
+          class: "text-sm font-semibold text-slate-700" %>
+
+      <%= select_tag :quantity,
+          options_for_select(1..maximum_quantity),
+          id: dom_id(meal, :quantity),
+          class: "rounded-lg border border-slate-300 bg-white px-4 py-2" %>
+
+    </div>
+
+    <div class="mt-auto pt-3">
+
+      <% unless user_signed_in? %>
+
+        <%= link_to "Add to Cart",
+            new_user_session_path,
+            class: "block rounded-lg bg-emerald-800 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-900" %>
+
+      <% else %>
+
+        <button disabled
+                class="w-full cursor-not-allowed rounded-lg bg-slate-200 px-4 py-3 text-sm font-semibold text-slate-500">
+          Add to Cart
+        </button>
+
+      <% end %>
+
+    </div>
+
+  </div>
+</div>

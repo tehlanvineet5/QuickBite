@@ -36,6 +36,8 @@ class Ingredient < ApplicationRecord
 
   after_update_commit :broadcast_meal_prices, if: :pricing_changed?
 
+  after_update_commit :broadcast_customer_catalogue, if: :customer_catalogue_changed?
+
   def self.ransackable_attributes(auth_object = nil)
     [ "name", "unit", "dietary_type", "price" ]
   end
@@ -119,5 +121,15 @@ class Ingredient < ApplicationRecord
     end
 
     quantity
+  end
+
+  def customer_catalogue_changed?
+    pricing_changed? || saved_change_to_dietary_type?
+  end
+
+  def broadcast_customer_catalogue
+    Turbo::StreamsChannel.broadcast_refresh_to(
+      "customer_catalogue"
+    )
   end
 end
